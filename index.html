@@ -68,141 +68,104 @@
             transform: translateX(-50%);
             background: rgba(15, 23, 42, 0.75);
             color: #94a3b8;
-            font-size: 0.8rem;
+            font-size: 12px;
             padding: 6px 14px;
-            border-radius: 20px;
+            border-radius: 99px;
             pointer-events: none;
-            white-space: nowrap;
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
         /* Panel de Controles */
-        .panel-controles {
+        .controles {
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 20px;
             justify-content: space-between;
         }
 
-        .titulo {
-            font-size: 1.4rem;
+        .titulo-panel h1 {
+            font-size: 22px;
             font-weight: 700;
-            color: #f8fafc;
-            letter-spacing: -0.02em;
+            margin-bottom: 4px;
         }
 
-        .subtitulo {
-            font-size: 0.85rem;
+        .titulo-panel p {
+            font-size: 13px;
             color: #94a3b8;
-            margin-top: 2px;
         }
 
-        .seccion {
+        .grupo-control {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 10px;
         }
 
-        .seccion-titulo {
-            font-size: 0.78rem;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: #94a3b8;
+        .grupo-control label {
+            font-size: 13px;
             font-weight: 600;
+            color: #cbd5e1;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
-        .opciones-grid {
+        .botones-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 8px;
         }
 
-        .btn-opcion {
-            background: #1e293b;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            color: #e2e8f0;
-            padding: 10px 6px;
+        button {
+            background: rgba(51, 65, 85, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #f8fafc;
+            padding: 10px;
             border-radius: 12px;
-            font-size: 0.85rem;
+            font-size: 13px;
             font-weight: 500;
             cursor: pointer;
-            transition: all 0.15s ease;
-            text-align: center;
+            transition: all 0.2s ease;
         }
 
-        .btn-opcion:hover {
-            background: #334155;
+        button:hover {
+            background: rgba(71, 85, 105, 0.8);
             transform: translateY(-1px);
         }
 
-        .btn-opcion.activo {
-            background: #0284c7;
-            border-color: #38bdf8;
-            color: #ffffff;
-            font-weight: 600;
-            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+        button.activo {
+            background: #3b82f6;
+            border-color: #60a5fa;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
         }
 
-        /* Selectores de color */
-        .colores-fila {
+        .colores-grid {
             display: flex;
             gap: 10px;
         }
 
-        .btn-color {
-            width: 34px;
-            height: 34px;
+        .color-btn {
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             border: 2px solid transparent;
-            cursor: pointer;
-            transition: transform 0.15s ease;
+            padding: 0;
         }
 
-        .btn-color:hover {
-            transform: scale(1.1);
-        }
-
-        .btn-color.activo {
+        .color-btn.activo {
             border-color: #ffffff;
-            box-shadow: 0 0 0 2px #0284c7;
             transform: scale(1.1);
-        }
-
-        /* Botones de acción inferiores */
-        .acciones {
-            display: grid;
-            grid-template-columns: 1fr 1.5fr;
-            gap: 10px;
-            margin-top: 6px;
-        }
-
-        .btn-accion {
-            padding: 13px;
-            border: none;
-            border-radius: 14px;
-            font-size: 0.92rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .btn-aleatorio {
-            background: #334155;
-            color: #f8fafc;
-        }
-
-        .btn-aleatorio:hover {
-            background: #475569;
         }
 
         .btn-descargar {
             background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            color: #ffffff;
-            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+            border: none;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            margin-top: auto;
         }
 
         .btn-descargar:hover {
             background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
-            transform: translateY(-1px);
         }
 
         @media (max-width: 820px) {
@@ -210,108 +173,139 @@
                 grid-template-columns: 1fr;
             }
             .visor-contenedor {
-                min-height: 340px;
+                min-height: 360px;
             }
         }
     </style>
 </head>
 <body>
 
-<div class="contenedor">
-    <!-- Visor 3D -->
-    <div class="visor-contenedor" id="visor">
-        <canvas id="canvas-3d"></canvas>
-        <div class="etiqueta-ayuda">Arrastra para girar en 3D</div>
+    <div class="contenedor">
+        <!-- Visor 3D -->
+        <div class="visor-contenedor" id="visor">
+            <canvas id="canvas-3d"></canvas>
+            <div class="etiqueta-ayuda">Arrastra para rotar · Rueda para zoom</div>
+        </div>
+
+        <!-- Panel de Controles -->
+        <div class="controles">
+            <div class="titulo-panel">
+                <h1>Estudio Emojis 3D</h1>
+                <p>Personaliza tu personaje en tiempo real</p>
+            </div>
+
+            <div class="grupo-control">
+                <label>Color Base</label>
+                <div class="colores-grid" id="selector-color">
+                    <button class="color-btn activo" style="background: #fbbf24;" data-color="#fbbf24" title="Amarillo clásico"></button>
+                    <button class="color-btn" style="background: #f87171;" data-color="#f87171" title="Coral"></button>
+                    <button class="color-btn" style="background: #60a5fa;" data-color="#60a5fa" title="Azul"></button>
+                    <button class="color-btn" style="background: #a78bfa;" data-color="#a78bfa" title="Violeta"></button>
+                    <button class="color-btn" style="background: #34d399;" data-color="#34d399" title="Menta"></button>
+                </div>
+            </div>
+
+            <div class="grupo-control">
+                <label>Expresión</label>
+                <div class="botones-grid" id="selector-expresion">
+                    <button class="activo" data-exp="feliz">😄 Feliz</button>
+                    <button data-exp="sorpresa">😮 Sorpresa</button>
+                    <button data-exp="serio">😐 Serio</button>
+                </div>
+            </div>
+
+            <div class="grupo-control">
+                <label>Accesorios</label>
+                <div class="botones-grid" id="selector-accesorio">
+                    <button class="activo" data-acc="ninguno">Ninguno</button>
+                    <button data-acc="gafas">🕶️ Gafas</button>
+                    <button data-acc="corona">👑 Corona</button>
+                </div>
+            </div>
+
+            <div class="grupo-control">
+                <label>Animación</label>
+                <button id="btn-rotar" class="activo">🔄 Auto-rotación: ON</button>
+            </div>
+
+            <button class="btn-descargar" id="btn-captura">📸 Guardar Imagen PNG</button>
+        </div>
     </div>
 
-    <!-- Controles Ordenados -->
-    <div class="panel-controles">
-        <div>
-            <h1 class="titulo">Estudio Emojis 3D</h1>
-            <p class="subtitulo">Combina piezas y descarga tu emoji en PNG</p>
-        </div>
-
-        <!-- 1. Color Base -->
-        <div class="seccion">
-            <span class="seccion-titulo">1. Color de base</span>
-            <div class="colores-fila" id="grupo-colores">
-                <button class="btn-color activo" style="background:#fbbf24" data-color="#fbbf24" title="Clásico"></button>
-                <button class="btn-color" style="background:#f87171" data-color="#f87171" title="Enfadado / Rojo"></button>
-                <button class="btn-color" style="background:#38bdf8" data-color="#38bdf8" title="Congelado / Azul"></button>
-                <button class="btn-color" style="background:#4ade80" data-color="#4ade80" title="Alien / Verde"></button>
-                <button class="btn-color" style="background:#c084fc" data-color="#c084fc" title="Místico / Morado"></button>
-                <button class="btn-color" style="background:#f472b6" data-color="#f472b6" title="Rosa"></button>
-            </div>
-        </div>
-
-        <!-- 2. Ojos -->
-        <div class="seccion">
-            <span class="seccion-titulo">2. Ojos</span>
-            <div class="opciones-grid" data-grupo="ojos">
-                <button class="btn-opcion activo" data-valor="normal">Normales</button>
-                <button class="btn-opcion" data-valor="feliz">Felices</button>
-                <button class="btn-opcion" data-valor="corazon">Corazón</button>
-                <button class="btn-opcion" data-valor="estrella">Estrella</button>
-            </div>
-        </div>
-
-        <!-- 3. Boca -->
-        <div class="seccion">
-            <span class="seccion-titulo">3. Boca</span>
-            <div class="opciones-grid" data-grupo="boca">
-                <button class="btn-opcion activo" data-valor="sonrisa">Sonrisa</button>
-                <button class="btn-opcion" data-valor="risa">Risa</button>
-                <button class="btn-opcion" data-valor="sorpresa">Sorpresa</button>
-                <button class="btn-opcion" data-valor="triste">Triste</button>
-            </div>
-        </div>
-
-        <!-- 4. Accesorios -->
-        <div class="seccion">
-            <span class="seccion-titulo">4. Accesorio</span>
-            <div class="opciones-grid" data-grupo="accesorio">
-                <button class="btn-opcion activo" data-valor="ninguno">Ninguno</button>
-                <button class="btn-opcion" data-valor="gafas">Gafas Sol</button>
-                <button class="btn-opcion" data-valor="aureola">Aureola</button>
-                <button class="btn-opcion" data-valor="cuernos">Diablillo</button>
-            </div>
-        </div>
-
-        <!-- 5. Acciones -->
-        <div class="acciones">
-            <button class="btn-accion btn-aleatorio" id="btn-aleatorio">🎲 Aleatorio</button>
-            <button class="btn-accion btn-descargar" id="btn-descargar">⬇️ Descargar PNG</button>
-        </div>
-    </div>
-</div>
-
-<!-- Importar Three.js desde CDN -->
-<script type="importmap">
-    {
-        "imports": {
-            "three": "https://unpkg.com",
-            "three/addons/": "https://unpkg.com"
+    <!-- Importación de Three.js -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com",
+                "three/addons/": "https://unpkg.com"
+            }
         }
-    }
-</script>
+    </script>
 
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-<script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        // 1. Configuración básica de escena, cámara y renderizador
+        const contenedor = document.getElementById('visor');
+        const canvas = document.getElementById('canvas-3d');
+        
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, contenedor.clientWidth / contenedor.clientHeight, 0.1, 100);
+        camera.position.set(0, 0, 5.5);
 
-    // --- 1. CONFIGURACIÓN DE ESCENA Y CÁMARA ---
-    const contenedor = document.getElementById('visor');
-    const canvas = document.getElementById('canvas-3d');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+        renderer.setSize(contenedor.clientWidth, contenedor.clientHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    const escena = new THREE.Scene();
-    const camara = new THREE.PerspectiveCamera(40, contenedor.clientWidth / contenedor.clientHeight, 0.1, 100);
-    camara.position.set(0, 0.2, 5.2);
+        // Controles de órbita
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.minDistance = 3;
+        controls.maxDistance = 9;
 
-    const renderizador = new THREE.WebGLRenderer({
-        canvas: canvas,
-        antialias: true,
-        alpha: true,
-        preserveDrawingBuffer: true
-    });
-    renderizador.setSize(contenedor.clientWidth, contenedor.clientHeight);
+        // 2. Iluminación de estudio
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+        dirLight.position.set(4, 6, 5);
+        scene.add(dirLight);
+
+        const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.8);
+        rimLight.position.set(-5, -3, -4);
+        scene.add(rimLight);
+
+        // 3. Construcción del Emoji 3D
+        const emojiGroup = new THREE.Group();
+        scene.add(emojiGroup);
+
+        // Cabeza
+        const headGeo = new THREE.SphereGeometry(1.5, 64, 64);
+        const headMat = new THREE.MeshStandardMaterial({ 
+            color: 0xfbbf24, 
+            roughness: 0.25, 
+            metalness: 0.05 
+        });
+        const head = new THREE.Mesh(headGeo, headMat);
+        emojiGroup.add(head);
+
+        // Ojos
+        const eyeGeo = new THREE.SphereGeometry(0.18, 32, 32);
+        const eyeMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.1 });
+        
+        const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+        leftEye.position.set(-0.48, 0.28, 1.38);
+        leftEye.scale.set(1, 1.3, 0.6);
+        
+        const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+        rightEye.position.set(0.48, 0.28, 1.38);
+        rightEye.scale.set(1, 1.3, 0.6);
+        
+        emojiGroup.add(leftEye, rightEye);
+
+        // Bocas (3 variantes)
+        const bocas = new THREE.Group();
+        emojiGroup.add(bocas);
+
