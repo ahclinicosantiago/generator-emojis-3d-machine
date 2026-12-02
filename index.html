@@ -4,10 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Estudio Emojis 3D</title>
-    <!-- Carga correcta de Three.js desde CDN -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Carga de Three.js desde CDN -->
+    <script src="https://cloudflare.com"></script>
     <style>
-        /* Corrección del selector universal */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -244,7 +243,7 @@
             const contenedor = document.getElementById('visor');
             const canvas = document.getElementById('canvas-3d');
 
-            // 1. Escena y Cámara
+            // 1. Escena, Cámara y Renderizador
             const scene = new THREE.Scene();
             const camera = new THREE.PerspectiveCamera(45, contenedor.clientWidth / contenedor.clientHeight, 0.1, 100);
             camera.position.set(0, 0.2, 5.2);
@@ -253,116 +252,44 @@
                 canvas: canvas, 
                 antialias: true, 
                 alpha: true, 
-                preserveDrawingBuffer: true 
+                preserveDrawingBuffer: true // Necesario para descargar el PNG sin que salga en blanco
             });
             renderer.setSize(contenedor.clientWidth, contenedor.clientHeight);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-            // 2. Luces
+            // 2. Iluminación Estudio
             const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
             scene.add(ambientLight);
 
-            const mainLight = new THREE.DirectionalLight(0xffffff, 1.2);
-            mainLight.position.set(4, 6, 6);
-            scene.add(mainLight);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight.position.set(4, 6, 6);
+            scene.add(dirLight);
 
-            const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.6);
-            fillLight.position.set(-5, -2, 3);
-            scene.add(fillLight);
-
-            const backLight = new THREE.DirectionalLight(0xfde047, 0.5);
-            backLight.position.set(0, 4, -5);
+            const backLight = new THREE.DirectionalLight(0x93c5fd, 0.45);
+            backLight.position.set(-5, -3, -4);
             scene.add(backLight);
 
-            // 3. Grupo principal del Emoji
+            // 3. Grupo Principal del Emoji
             const emojiGroup = new THREE.Group();
             scene.add(emojiGroup);
 
-            // Cabeza
-            const headGeo = new THREE.SphereGeometry(1.5, 64, 64);
+            // Cabeza del Emoji
+            const headGeo = new THREE.SphereGeometry(1.4, 64, 64);
             const headMat = new THREE.MeshStandardMaterial({ 
                 color: 0xfbbf24, 
-                roughness: 0.22, 
+                roughness: 0.28, 
                 metalness: 0.05 
             });
-            const head = new THREE.Mesh(headGeo, headMat);
-            emojiGroup.add(head);
+            const headMesh = new THREE.Mesh(headGeo, headMat);
+            emojiGroup.add(headMesh);
 
-            // Materiales comunes
-            const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.15 });
-            
-            // Grupo de expresión actual
-            let expresionGroup = new THREE.Group();
-            emojiGroup.add(expresionGroup);
+            // Contenedores dinámicos para cara y accesorios
+            const faceGroup = new THREE.Group();
+            const accessoryGroup = new THREE.Group();
+            emojiGroup.add(faceGroup);
+            emojiGroup.add(accessoryGroup);
 
-            function actualizarExpresion(tipo) {
-                while(expresionGroup.children.length > 0){ 
-                    expresionGroup.remove(expresionGroup.children[0]); 
-                }
-
-                if (tipo === 'feliz') {
-                    // Ojos
-                    const eyeGeo = new THREE.SphereGeometry(0.18, 32, 32);
-                    const ojoIzq = new THREE.Mesh(eyeGeo, darkMat);
-                    ojoIzq.position.set(-0.45, 0.3, 1.35);
-                    const ojoDer = ojoIzq.clone();
-                    ojoDer.position.x = 0.45;
-                    expresionGroup.add(ojoIzq, ojoDer);
-
-                    // Sonrisa
-                    const smileGeo = new THREE.TorusGeometry(0.5, 0.08, 16, 32, Math.PI);
-                    const smile = new THREE.Mesh(smileGeo, darkMat);
-                    smile.rotation.x = Math.PI;
-                    smile.position.set(0, -0.2, 1.25);
-                    expresionGroup.add(smile);
-                }
-            }
-
-            actualizarExpresion('feliz');
-
-            // Interactividad de giro con ratón
-            let isDragging = false;
-            let previousMousePosition = { x: 0, y: 0 };
-            let autoRotate = true;
-
-            contenedor.addEventListener('mousedown', (e) => { isDragging = true; });
-            window.addEventListener('mouseup', () => { isDragging = false; });
-            contenedor.addEventListener('mousemove', (e) => {
-                if (isDragging) {
-                    const deltaX = e.clientX - previousMousePosition.x;
-                    emojiGroup.rotation.y += deltaX * 0.01;
-                }
-                previousMousePosition = { x: e.clientX, y: e.clientY };
-            });
-
-            // Animación
-            function animate() {
-                requestAnimationFrame(animate);
-                if (autoRotate && !isDragging) {
-                    emojiGroup.rotation.y += 0.005;
-                }
-                renderer.render(scene, camera);
-            }
-            animate();
-
-            // Botón de rotación
-            const btnRotar = document.getElementById('btn-rotar');
-            btnRotar.addEventListener('click', () => {
-                autoRotate = !autoRotate;
-                btnRotar.classList.toggle('activo', autoRotate);
-                btnRotar.textContent = autoRotate ? '🔄 Giro automático: ACTIVADO' : '⏸️ Giro automático: DESACTIVADO';
-            });
-
-            // Selector de color (Corregido para manejar clases correctamente)
-            document.querySelectorAll('.color-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('activo'));
-                    e.currentTarget.classList.add('activo');
-                    const colorHex = parseInt(e.currentTarget.getAttribute('data-color'));
-                    headMat.color.setHex(colorHex);
-                });
-            });
-        });
-    </script>
-</body>
-</html>
+            // Materiales reutilizables
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3 });
+            const heartMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.25 });
+            const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.2, metalness: 0.7 });
