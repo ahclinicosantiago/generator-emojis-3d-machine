@@ -7,6 +7,7 @@
     <!-- Carga correcta de Three.js desde CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
+        /* Corrección del selector universal */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -352,12 +353,12 @@
                 btnRotar.textContent = autoRotate ? '🔄 Giro automático: ACTIVADO' : '⏸️ Giro automático: DESACTIVADO';
             });
 
-            // Selector de color
+            // Selector de color (Corregido para manejar clases correctamente)
             document.querySelectorAll('.color-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('activo'));
-                    e.target.classList.2?.add ? e.target.classList.add('activo') : e.target.className += ' activo';
-                    const colorHex = parseInt(e.target.getAttribute('data-color'));
+                    e.currentTarget.classList.add('activo');
+                    const colorHex = parseInt(e.currentTarget.getAttribute('data-color'));
                     headMat.color.setHex(colorHex);
                 });
             });
