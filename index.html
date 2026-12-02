@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Estudio Emojis 3D</title>
+    <!-- Carga correcta de Three.js desde CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -43,12 +45,13 @@
             background: radial-gradient(circle at center, #334155 0%, #0f172a 100%);
             border-radius: 20px;
             overflow: hidden;
-            min-height: 460px;
+            height: 480px;
             display: flex;
             align-items: center;
             justify-content: center;
             border: 1px solid rgba(255, 255, 255, 0.08);
             cursor: grab;
+            user-select: none;
         }
 
         .visor-contenedor:active {
@@ -66,20 +69,21 @@
             bottom: 14px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(15, 23, 42, 0.75);
-            color: #94a3b8;
+            background: rgba(15, 23, 42, 0.8);
+            color: #cbd5e1;
             font-size: 12px;
             padding: 6px 14px;
             border-radius: 99px;
             pointer-events: none;
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            white-space: nowrap;
         }
 
         /* Panel de Controles */
         .controles {
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 18px;
             justify-content: space-between;
         }
 
@@ -97,20 +101,20 @@
         .grupo-control {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
         }
 
         .grupo-control label {
-            font-size: 13px;
-            font-weight: 600;
-            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 700;
+            color: #94a3b8;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.6px;
         }
 
         .botones-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, 1fr);
             gap: 8px;
         }
 
@@ -118,16 +122,16 @@
             background: rgba(51, 65, 85, 0.6);
             border: 1px solid rgba(255, 255, 255, 0.1);
             color: #f8fafc;
-            padding: 10px;
+            padding: 10px 12px;
             border-radius: 12px;
             font-size: 13px;
             font-weight: 500;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: all 0.15s ease;
         }
 
         button:hover {
-            background: rgba(71, 85, 105, 0.8);
+            background: rgba(71, 85, 105, 0.9);
             transform: translateY(-1px);
         }
 
@@ -139,20 +143,20 @@
 
         .colores-grid {
             display: flex;
-            gap: 10px;
+            gap: 12px;
         }
 
         .color-btn {
-            width: 36px;
-            height: 36px;
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
-            border: 2px solid transparent;
+            border: 3px solid transparent;
             padding: 0;
         }
 
         .color-btn.activo {
             border-color: #ffffff;
-            transform: scale(1.1);
+            transform: scale(1.12);
         }
 
         .btn-descargar {
@@ -161,7 +165,7 @@
             padding: 14px;
             font-size: 15px;
             font-weight: 600;
-            margin-top: auto;
+            margin-top: 6px;
         }
 
         .btn-descargar:hover {
@@ -173,7 +177,7 @@
                 grid-template-columns: 1fr;
             }
             .visor-contenedor {
-                min-height: 360px;
+                height: 360px;
             }
         }
     </style>
@@ -184,128 +188,180 @@
         <!-- Visor 3D -->
         <div class="visor-contenedor" id="visor">
             <canvas id="canvas-3d"></canvas>
-            <div class="etiqueta-ayuda">Arrastra para rotar · Rueda para zoom</div>
+            <div class="etiqueta-ayuda">Arrastra con el ratón para girar · Rueda para zoom</div>
         </div>
 
         <!-- Panel de Controles -->
         <div class="controles">
             <div class="titulo-panel">
                 <h1>Estudio Emojis 3D</h1>
-                <p>Personaliza tu personaje en tiempo real</p>
+                <p>Crea y personaliza tu emoji en tiempo real</p>
             </div>
 
             <div class="grupo-control">
-                <label>Color Base</label>
+                <label>Color del Emoji</label>
                 <div class="colores-grid" id="selector-color">
-                    <button class="color-btn activo" style="background: #fbbf24;" data-color="#fbbf24" title="Amarillo clásico"></button>
-                    <button class="color-btn" style="background: #f87171;" data-color="#f87171" title="Coral"></button>
-                    <button class="color-btn" style="background: #60a5fa;" data-color="#60a5fa" title="Azul"></button>
-                    <button class="color-btn" style="background: #a78bfa;" data-color="#a78bfa" title="Violeta"></button>
-                    <button class="color-btn" style="background: #34d399;" data-color="#34d399" title="Menta"></button>
+                    <button class="color-btn activo" style="background: #fbbf24;" data-color="0xfbbf24" title="Amarillo"></button>
+                    <button class="color-btn" style="background: #f87171;" data-color="0xf87171" title="Rojo / Coral"></button>
+                    <button class="color-btn" style="background: #60a5fa;" data-color="0x60a5fa" title="Azul"></button>
+                    <button class="color-btn" style="background: #a78bfa;" data-color="0xa78bfa" title="Morado"></button>
+                    <button class="color-btn" style="background: #34d399;" data-color="0x34d399" title="Verde"></button>
                 </div>
             </div>
 
             <div class="grupo-control">
-                <label>Expresión</label>
+                <label>Expresión Facial</label>
                 <div class="botones-grid" id="selector-expresion">
-                    <button class="activo" data-exp="feliz">😄 Feliz</button>
+                    <button class="activo" data-exp="feliz">😄 Sonrisa</button>
+                    <button data-exp="enamorado">😍 Enamorado</button>
                     <button data-exp="sorpresa">😮 Sorpresa</button>
-                    <button data-exp="serio">😐 Serio</button>
+                    <button data-exp="enfadado">😠 Enfadado</button>
                 </div>
             </div>
 
             <div class="grupo-control">
-                <label>Accesorios</label>
+                <label>Accesorios 3D</label>
                 <div class="botones-grid" id="selector-accesorio">
-                    <button class="activo" data-acc="ninguno">Ninguno</button>
-                    <button data-acc="gafas">🕶️ Gafas</button>
-                    <button data-acc="corona">👑 Corona</button>
+                    <button class="activo" data-acc="ninguno">❌ Ninguno</button>
+                    <button data-acc="gafas">🕶️ Gafas Cool</button>
+                    <button data-acc="corona">👑 Corona Rey</button>
+                    <button data-acc="aureola">😇 Aureola</button>
                 </div>
             </div>
 
             <div class="grupo-control">
-                <label>Animación</label>
-                <button id="btn-rotar" class="activo">🔄 Auto-rotación: ON</button>
+                <label>Movimiento</label>
+                <button id="btn-rotar" class="activo">🔄 Giro automático: ACTIVADO</button>
             </div>
 
-            <button class="btn-descargar" id="btn-captura">📸 Guardar Imagen PNG</button>
+            <button class="btn-descargar" id="btn-captura">📸 Descargar Foto PNG</button>
         </div>
     </div>
 
-    <!-- Importación de Three.js -->
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "https://unpkg.com",
-                "three/addons/": "https://unpkg.com"
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const contenedor = document.getElementById('visor');
+            const canvas = document.getElementById('canvas-3d');
+
+            // 1. Escena y Cámara
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, contenedor.clientWidth / contenedor.clientHeight, 0.1, 100);
+            camera.position.set(0, 0.2, 5.2);
+
+            const renderer = new THREE.WebGLRenderer({ 
+                canvas: canvas, 
+                antialias: true, 
+                alpha: true, 
+                preserveDrawingBuffer: true 
+            });
+            renderer.setSize(contenedor.clientWidth, contenedor.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            // 2. Luces
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+            scene.add(ambientLight);
+
+            const mainLight = new THREE.DirectionalLight(0xffffff, 1.2);
+            mainLight.position.set(4, 6, 6);
+            scene.add(mainLight);
+
+            const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.6);
+            fillLight.position.set(-5, -2, 3);
+            scene.add(fillLight);
+
+            const backLight = new THREE.DirectionalLight(0xfde047, 0.5);
+            backLight.position.set(0, 4, -5);
+            scene.add(backLight);
+
+            // 3. Grupo principal del Emoji
+            const emojiGroup = new THREE.Group();
+            scene.add(emojiGroup);
+
+            // Cabeza
+            const headGeo = new THREE.SphereGeometry(1.5, 64, 64);
+            const headMat = new THREE.MeshStandardMaterial({ 
+                color: 0xfbbf24, 
+                roughness: 0.22, 
+                metalness: 0.05 
+            });
+            const head = new THREE.Mesh(headGeo, headMat);
+            emojiGroup.add(head);
+
+            // Materiales comunes
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.15 });
+            
+            // Grupo de expresión actual
+            let expresionGroup = new THREE.Group();
+            emojiGroup.add(expresionGroup);
+
+            function actualizarExpresion(tipo) {
+                while(expresionGroup.children.length > 0){ 
+                    expresionGroup.remove(expresionGroup.children[0]); 
+                }
+
+                if (tipo === 'feliz') {
+                    // Ojos
+                    const eyeGeo = new THREE.SphereGeometry(0.18, 32, 32);
+                    const ojoIzq = new THREE.Mesh(eyeGeo, darkMat);
+                    ojoIzq.position.set(-0.45, 0.3, 1.35);
+                    const ojoDer = ojoIzq.clone();
+                    ojoDer.position.x = 0.45;
+                    expresionGroup.add(ojoIzq, ojoDer);
+
+                    // Sonrisa
+                    const smileGeo = new THREE.TorusGeometry(0.5, 0.08, 16, 32, Math.PI);
+                    const smile = new THREE.Mesh(smileGeo, darkMat);
+                    smile.rotation.x = Math.PI;
+                    smile.position.set(0, -0.2, 1.25);
+                    expresionGroup.add(smile);
+                }
             }
-        }
-    </script>
 
-    <script type="module">
-        import * as THREE from 'three';
-        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+            actualizarExpresion('feliz');
 
-        // 1. Configuración básica de escena, cámara y renderizador
-        const contenedor = document.getElementById('visor');
-        const canvas = document.getElementById('canvas-3d');
-        
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(45, contenedor.clientWidth / contenedor.clientHeight, 0.1, 100);
-        camera.position.set(0, 0, 5.5);
+            // Interactividad de giro con ratón
+            let isDragging = false;
+            let previousMousePosition = { x: 0, y: 0 };
+            let autoRotate = true;
 
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
-        renderer.setSize(contenedor.clientWidth, contenedor.clientHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            contenedor.addEventListener('mousedown', (e) => { isDragging = true; });
+            window.addEventListener('mouseup', () => { isDragging = false; });
+            contenedor.addEventListener('mousemove', (e) => {
+                if (isDragging) {
+                    const deltaX = e.clientX - previousMousePosition.x;
+                    emojiGroup.rotation.y += deltaX * 0.01;
+                }
+                previousMousePosition = { x: e.clientX, y: e.clientY };
+            });
 
-        // Controles de órbita
-        const controls = new OrbitControls(camera, renderer.domElement);
-        controls.enableDamping = true;
-        controls.dampingFactor = 0.05;
-        controls.minDistance = 3;
-        controls.maxDistance = 9;
+            // Animación
+            function animate() {
+                requestAnimationFrame(animate);
+                if (autoRotate && !isDragging) {
+                    emojiGroup.rotation.y += 0.005;
+                }
+                renderer.render(scene, camera);
+            }
+            animate();
 
-        // 2. Iluminación de estudio
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
-        scene.add(ambientLight);
+            // Botón de rotación
+            const btnRotar = document.getElementById('btn-rotar');
+            btnRotar.addEventListener('click', () => {
+                autoRotate = !autoRotate;
+                btnRotar.classList.toggle('activo', autoRotate);
+                btnRotar.textContent = autoRotate ? '🔄 Giro automático: ACTIVADO' : '⏸️ Giro automático: DESACTIVADO';
+            });
 
-        const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
-        dirLight.position.set(4, 6, 5);
-        scene.add(dirLight);
-
-        const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.8);
-        rimLight.position.set(-5, -3, -4);
-        scene.add(rimLight);
-
-        // 3. Construcción del Emoji 3D
-        const emojiGroup = new THREE.Group();
-        scene.add(emojiGroup);
-
-        // Cabeza
-        const headGeo = new THREE.SphereGeometry(1.5, 64, 64);
-        const headMat = new THREE.MeshStandardMaterial({ 
-            color: 0xfbbf24, 
-            roughness: 0.25, 
-            metalness: 0.05 
+            // Selector de color
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('activo'));
+                    e.target.classList.2?.add ? e.target.classList.add('activo') : e.target.className += ' activo';
+                    const colorHex = parseInt(e.target.getAttribute('data-color'));
+                    headMat.color.setHex(colorHex);
+                });
+            });
         });
-        const head = new THREE.Mesh(headGeo, headMat);
-        emojiGroup.add(head);
-
-        // Ojos
-        const eyeGeo = new THREE.SphereGeometry(0.18, 32, 32);
-        const eyeMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.1 });
-        
-        const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
-        leftEye.position.set(-0.48, 0.28, 1.38);
-        leftEye.scale.set(1, 1.3, 0.6);
-        
-        const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
-        rightEye.position.set(0.48, 0.28, 1.38);
-        rightEye.scale.set(1, 1.3, 0.6);
-        
-        emojiGroup.add(leftEye, rightEye);
-
-        // Bocas (3 variantes)
-        const bocas = new THREE.Group();
-        emojiGroup.add(bocas);
-
+    </script>
+</body>
+</html>
