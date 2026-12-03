@@ -247,7 +247,8 @@
             // 1. Escena, Cámara y Renderizador
             const scene = new THREE.Scene();
             const camera = new THREE.PerspectiveCamera(45, contenedor.clientWidth / contenedor.clientHeight, 0.1, 100);
-            camera.position.set(0, 0.2, 5.2);
+            camera.position.set(0, 3.5, 3.5); // Ajustado para ver la media esfera desde arriba/frente
+            camera.lookAt(0, 0, 0);
 
             const renderer = new THREE.WebGLRenderer({ 
                 canvas: canvas, 
@@ -273,12 +274,19 @@
             const emojiGroup = new THREE.Group();
             scene.add(emojiGroup);
 
-            // Cabeza del Emoji
-            const headGeo = new THREE.SphereGeometry(1.4, 32, 32);
+            // Media Esfera base (Hemisferio superior orientado hacia arriba, base plana en Z=0)
+            // SphereGeometry(radius, widthSegments, heightSegments, phiStart, phiLength, thetaStart, thetaLength)
+            const headGeo = new THREE.SphereGeometry(1.4, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+            
+            // Rotamos la geometría para que la base plana quede hacia abajo (eje Y negativo)
+            // y la cúpula quede hacia arriba, con la cara mirando hacia el eje +Y (hacia arriba)
+            headGeo.rotateX(Math.PI / 2);
+
             const headMat = new THREE.MeshStandardMaterial({ 
                 color: 0xfbbf24, 
                 roughness: 0.28, 
-                metalness: 0.05 
+                metalness: 0.05,
+                side: THREE.DoubleSide // Para asegurar que se renderice bien el corte
             });
             const headMesh = new THREE.Mesh(headGeo, headMat);
             emojiGroup.add(headMesh);
@@ -294,7 +302,7 @@
             const heartMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.25 });
             const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.2, metalness: 0.7 });
 
-            // Función para actualizar expresiones faciales
+            // Función para actualizar expresiones faciales (orientadas hacia arriba, eje Y)
             function actualizarExpresion(tipo) {
                 while(faceGroup.children.length > 0){ 
                     faceGroup.remove(faceGroup.children[0]); 
@@ -303,50 +311,49 @@
                 if (tipo === 'feliz') {
                     const ojoGeo = new THREE.SphereGeometry(0.15, 16, 16);
                     const ojoIzq = new THREE.Mesh(ojoGeo, darkMat);
-                    ojoIzq.position.set(-0.4, 0.3, 1.3);
+                    ojoIzq.position.set(-0.4, 1.3, 0.3);
                     const ojoDer = ojoIzq.clone();
                     ojoDer.position.x = 0.4;
                     faceGroup.add(ojoIzq, ojoDer);
 
                     const sonrisaGeo = new THREE.TorusGeometry(0.4, 0.06, 16, 32, Math.PI);
                     const sonrisa = new THREE.Mesh(sonrisaGeo, darkMat);
-                    sonrisa.rotation.x = Math.PI;
-                    sonrisa.position.set(0, -0.2, 1.25);
+                    sonrisa.rotation.x = 0; // Ajustado al plano superior
+                    sonrisa.position.set(0, 1.25, -0.2);
                     faceGroup.add(sonrisa);
                 } 
                 else if (tipo === 'enamorado') {
                     const corazonGeo = new THREE.ConeGeometry(0.25, 0.4, 4);
                     const corazonIzq = new THREE.Mesh(corazonGeo, heartMat);
-                    corazonIzq.rotation.z = Math.PI;
-                    corazonIzq.position.set(-0.4, 0.3, 1.3);
+                    corazonIzq.rotation.x = Math.PI / 2;
+                    corazonIzq.position.set(-0.4, 1.3, 0.3);
                     const corazonDer = corazonIzq.clone();
                     corazonDer.position.x = 0.4;
                     faceGroup.add(corazonIzq, corazonDer);
 
                     const bocaGeo = new THREE.SphereGeometry(0.12, 16, 16);
                     const boca = new THREE.Mesh(bocaGeo, heartMat);
-                    boca.position.set(0, -0.25, 1.3);
+                    boca.position.set(0, 1.3, -0.25);
                     faceGroup.add(boca);
                 }
                 else if (tipo === 'sorpresa') {
                     const ojoGeo = new THREE.SphereGeometry(0.12, 16, 16);
                     const ojoIzq = new THREE.Mesh(ojoGeo, darkMat);
-                    ojoIzq.position.set(-0.4, 0.3, 1.3);
+                    ojoIzq.position.set(-0.4, 1.3, 0.3);
                     const ojoDer = ojoIzq.clone();
                     ojoDer.position.x = 0.4;
                     faceGroup.add(ojoIzq, ojoDer);
 
                     const bocaGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.1, 16);
-                    bocaGeo.rotateX(Math.PI / 2);
                     const boca = new THREE.Mesh(bocaGeo, darkMat);
-                    boca.position.set(0, -0.2, 1.3);
+                    boca.position.set(0, 1.3, -0.2);
                     faceGroup.add(boca);
                 }
                 else if (tipo === 'enfadado') {
                     const ojoGeo = new THREE.BoxGeometry(0.25, 0.1, 0.1);
                     const ojoIzq = new THREE.Mesh(ojoGeo, darkMat);
                     ojoIzq.rotation.z = 0.4;
-                    ojoIzq.position.set(-0.4, 0.3, 1.3);
+                    ojoIzq.position.set(-0.4, 1.3, 0.3);
                     const ojoDer = new THREE.Mesh(ojoGeo, darkMat);
                     ojoDer.rotation.z = -0.4;
                     ojoDer.position.x = 0.4;
@@ -354,12 +361,12 @@
 
                     const bocaGeo = new THREE.BoxGeometry(0.5, 0.08, 0.1);
                     const boca = new THREE.Mesh(bocaGeo, darkMat);
-                    boca.position.set(0, -0.3, 1.3);
+                    boca.position.set(0, 1.3, -0.3);
                     faceGroup.add(boca);
                 }
             }
 
-            // Función para actualizar accesorios
+            // Función para actualizar accesorios en la media esfera
             function actualizarAccesorio(tipo) {
                 while(accessoryGroup.children.length > 0){ 
                     accessoryGroup.remove(accessoryGroup.children[0]); 
@@ -367,24 +374,20 @@
 
                 if (tipo === 'gafas') {
                     const gafasGroup = new THREE.Group();
-                    const lenteGeo = new THREE.BoxGeometry(0.55, 0.35, 0.1);
+                    const lenteGeo = new THREE.BoxGeometry(0.55, 0.1, 0.35);
                     const lenteIzq = new THREE.Mesh(lenteGeo, darkMat);
-                    lenteIzq.position.set(-0.4, 0.3, 1.35);
+                    lenteIzq.position.set(-0.4, 1.35, 0.3);
                     const lenteDer = lenteIzq.clone();
                     lenteDer.position.x = 0.4;
                     
-                    const puenteGeo = new THREE.BoxGeometry(0.3, 0.08, 0.08);
-                    const puente = new THREE.Mesh(puenteGeo, darkMat);
-                    puente.position.set(0, 0.4, 1.35);
-
-                    gafasGroup.add(lenteIzq, lenteDer, puente);
+                    gafasGroup.add(lenteIzq, lenteDer);
                     accessoryGroup.add(gafasGroup);
                 }
                 else if (tipo === 'corona') {
                     const coronaGroup = new THREE.Group();
                     const baseGeo = new THREE.CylinderGeometry(0.6, 0.7, 0.4, 5);
                     const base = new THREE.Mesh(baseGeo, goldMat);
-                    base.position.set(0, 1.4, 0);
+                    base.position.set(0, 0, 0); // Ajustado a la parte superior de la media esfera
                     coronaGroup.add(base);
                     accessoryGroup.add(coronaGroup);
                 }
@@ -392,7 +395,7 @@
                     const aureolaGeo = new THREE.TorusGeometry(0.7, 0.06, 16, 32);
                     const aureola = new THREE.Mesh(aureolaGeo, goldMat);
                     aureola.rotation.x = Math.PI / 2;
-                    aureola.position.set(0, 1.7, 0);
+                    aureola.position.set(0, 0.5, 0);
                     accessoryGroup.add(aureola);
                 }
             }
@@ -464,13 +467,12 @@
             // Botón de Descarga STL
             document.getElementById('btn-stl').addEventListener('click', () => {
                 const exporter = new THREE.STLExporter();
-                // Genera el código del archivo STL a partir del grupo del emoji
                 const stlString = exporter.parse(emojiGroup, { binary: true });
 
                 const blob = new Blob([stlString], { type: 'application/octet-stream' });
                 const link = document.createElement('a');
                 link.href = URL.createObjectURL(blob);
-                link.download = 'emoji-3d.stl';
+                link.download = 'emoji-media-esfera.stl';
                 link.click();
             });
 
